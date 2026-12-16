@@ -1,0 +1,14 @@
+---
+// One compact disclosure line (plan §10); the method is explained on the method page.
+import { Icon } from '@astrojs/starlight/components';
+import { disclosure, METHOD_HREF, type Doc } from '../lib/notes';
+interface Props { data: Doc['data'] }
+const { parts, link } = disclosure(Astro.props.data);
+---
+<p class="sbw-disclosure">
+  <Icon name="information" size="1rem" class="sbw-disclosure__icon" />
+  <span>
+    {parts.map((p, i) => <>{i > 0 && <span class="sbw-sep" aria-hidden="true"> · </span>}{i > 0 && <span class="sr-only">. </span>}{p}</>)}
+    {link && <><span class="sbw-sep" aria-hidden="true"> · </span><a href={METHOD_HREF}>How this is written&nbsp;→</a></>}
+  </span>
+</p>

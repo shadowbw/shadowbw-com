@@ -1,0 +1,60 @@
+---
+// Bench index: note cards grouped as before (legion: status then area; lab: topic), plus a
+// status filter. The filter is hidden without JavaScript, so every card shows.
+import StatusBadge from './StatusBadge.astro';
+import { badgeKind, BADGE_KINDS, getNotes, isoDate, noteHref, STATUS_META, TOPIC_LABELS, type Bench, type Doc } from '../lib/notes';
+interface Props { bench: Bench }
+const { bench } = Astro.props;
+const notes = await getNotes(bench);
+const groups = new Map<string, Doc[]>();
+if (bench === 'legion') {
+  for (const s of Object.keys(STATUS_META)) groups.set(STATUS_META[s].heading, []);
+  for (const n of [...notes].sort((a, b) => (a.data.area[0] ?? '').localeCompare(b.data.area[0] ?? '') || a.data.title.localeCompare(b.data.title)))
+    groups.get(STATUS_META[n.data.status ?? 'found'].heading)!.push(n);
+} else {
+  for (const t of Object.keys(TOPIC_LABELS)) groups.set(TOPIC_LABELS[t], []);
+  for (const n of notes) groups.get(TOPIC_LABELS[n.data.topic ?? 'other'])!.push(n);
+}
+const present = BADGE_KINDS.filter((k) => notes.some((n) => badgeKind(n.data) === k));
+---
+<div class="note-list">
+  {notes.length === 0 && <p>No published notes yet.</p>}
+  {present.length > 1 && (
+    <div class="sbw-filter" data-sbw-filter hidden role="group" aria-label="Filter by status">
+      <span class="sbw-mono-muted">filter:</span>
+      <button type="button" data-status="" aria-pressed="true">all</button>
+      {present.map((k) => <button type="button" data-status={k} aria-pressed="false">{k}</button>)}
+    </div>
+  )}
+  {[...groups].filter(([, l]) => l.length).map(([label, list]) => (
+    <section data-sbw-group>
+      <h2>{label}</h2>
+      <ul class="sbw-cards">
+        {list.map((n) => (
+          <li class="sbw-card sbw-card--link sbw-note-card" data-sbw-card data-status={badgeKind(n.data) ?? ''}>
+            <div class="sbw-note-card__top">
+              <StatusBadge status={badgeKind(n.data)} />
+              {n.data.last_verified && <span class="sbw-mono-muted">verified <time datetime={isoDate(n.data.last_verified)}>{isoDate(n.data.last_verified)}</time></span>}
+            </div>
+            <a href={noteHref(n)} class="sbw-card__title">{n.data.title}</a>
+            {n.data.area.length > 0 && <p class="sbw-tags">{n.data.area.map((a) => <span>#{a}</span>)}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+<script is:inline>
+(() => { const f = document.querySelector('[data-sbw-filter]'); if (!f) return; f.hidden = false;
+  const apply = (s) => {
+    document.querySelectorAll('[data-sbw-card]').forEach((c) => { c.hidden = !!s && c.dataset.status !== s; });
+    document.querySelectorAll('[data-sbw-group]').forEach((g) => { g.hidden = !g.querySelector('[data-sbw-card]:not([hidden])'); });
+    f.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.status === s)));
+  };
+  f.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+    const u = new URL(location.href); b.dataset.status ? u.searchParams.set('status', b.dataset.status) : u.searchParams.delete('status');
+    history.replaceState(null, '', u); apply(b.dataset.status); });
+  const q = new URLSearchParams(location.search).get('status') || '';
+  apply(f.querySelector(`button[data-status="${CSS.escape(q)}"]`) ? q : '');
+})();
+</script>

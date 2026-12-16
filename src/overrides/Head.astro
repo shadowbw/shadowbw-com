@@ -1,0 +1,8 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+const id = Astro.locals.starlightRoute.id;
+const ogImage = Astro.site ? new URL(`/og/${id || 'index'}.png`, Astro.site).href : undefined;
+---
+<Default />
+{ogImage && <meta property="og:image" content={ogImage} />}
+{ogImage && <meta name="twitter:image" content={ogImage} />}

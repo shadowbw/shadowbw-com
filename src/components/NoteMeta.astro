@@ -1,0 +1,35 @@
+---
+// Note header (PageTitle override): badge + upstream pill, h1, meta row, tested versions,
+// upstream cards, disclosure.
+import StatusBadge from './StatusBadge.astro';
+import Disclosure from './Disclosure.astro';
+import UpstreamCard from './UpstreamCard.astro';
+import { badgeKind, isoDate, type Doc } from '../lib/notes';
+interface Props { data: Doc['data'] }
+const { data } = Astro.props;
+const states = [...new Set(data.upstream.map((u) => u.state))];
+const versions = Object.entries(data.versions ?? {});
+---
+<header class="sbw-note-head">
+  <div class="sbw-note-head__row">
+    <StatusBadge status={badgeKind(data)} />
+    {states.length > 0 && <span class="sbw-pill">upstream: {states.join(' / ')}</span>}
+  </div>
+  <h1 id="_top">{data.title}</h1>
+  <p class="sbw-meta">
+    {data.last_verified && <span>Last verified: <time datetime={isoDate(data.last_verified)}>{isoDate(data.last_verified)}</time></span>}
+    <span class="sbw-sep" aria-hidden="true">·</span>
+    {data.verification === 'from-logs'
+      ? <span class="sbw-meta__verify"><svg aria-hidden="true" set:html={'<path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M6 7.5h4M6 10h4"/>'} width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />checked against logs, not reproduced</span>
+      : <span class="sbw-meta__verify"><svg aria-hidden="true" set:html={'<path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v2.5h-2.5"/>'} width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />reproduced</span>}
+  </p>
+  {versions.length > 0 && (
+    <ul class="sbw-versions" aria-label="Tested versions">
+      {versions.map(([k, v]) => <li><span class="sbw-versions__k">{k}</span> <span class="sbw-versions__v">{v}</span></li>)}
+    </ul>
+  )}
+  {data.upstream.length > 0 && (
+    <div class="sbw-upstreams">{data.upstream.map((u) => <UpstreamCard item={u} />)}</div>
+  )}
+  <Disclosure data={data} />
+</header>

@@ -1,0 +1,11 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import NoteMeta from '../components/NoteMeta.astro';
+const { entry } = Astro.locals.starlightRoute;
+const { data } = entry;
+const isProd = import.meta.env.MODE === 'production';
+---
+{!isProd && data.draft && (
+  <p class="dev-warning">Not published: {!data.approved ? 'not approved' : 'draft or publish_after in the future'}. Excluded from production builds.</p>
+)}
+{data.bench ? <NoteMeta data={data} /> : entry.id === '404' ? null : <Default />}

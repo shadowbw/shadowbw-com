@@ -1,0 +1,14 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import OwnerLine from '../components/OwnerLine.astro';
+import { correctionsHref } from '../lib/notes';
+const { entry } = Astro.locals.starlightRoute;
+const { data } = entry;
+---
+<Default>
+  <slot />
+  {data.bench && <OwnerLine line={data.shadowbw_line} />}
+  {data.bench && (
+    <p class="note-corrections">Spotted a mistake? <a href={correctionsHref(entry.id)}>Open a correction on GitHub</a>.</p>
+  )}
+</Default>

@@ -1,0 +1,25 @@
+---
+// /upstream: shared table of upstream reports. Hidden in production until it has
+// 5 rows (plan §5). Data comes from src/data/upstream.json, generated from
+// ~/Projects/oss/LOG.md by scripts/gen-upstream.mjs.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import data from '../data/upstream.json';
+
+export const MIN_ROWS = 5;
+export function getStaticPaths() {
+  const show = data.rows.length >= MIN_ROWS || import.meta.env.MODE !== 'production';
+  return show ? [{ params: { upstream: 'upstream' } }] : [];
+}
+const hidden = data.rows.length < MIN_ROWS;
+---
+<StarlightPage frontmatter={{ title: 'Upstream reports', description: 'Reports filed or commented on upstream, for both benches.' }}>
+  {hidden && <p class="dev-warning">Dev only: hidden in production until {MIN_ROWS} rows (now {data.rows.length}).</p>}
+  <table>
+    <thead><tr><th>Date</th><th>Project</th><th>Kind</th><th>Link</th><th>State</th></tr></thead>
+    <tbody>
+      {data.rows.map((r) => (
+        <tr><td>{r.date}</td><td>{r.project}</td><td>{r.kind}</td><td><a href={r.link}>{r.link.replace('https://github.com/', '')}</a></td><td>{r.state}</td></tr>
+      ))}
+    </tbody>
+  </table>
+</StarlightPage>

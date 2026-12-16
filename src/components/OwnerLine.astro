@@ -1,0 +1,6 @@
+---
+// The owner's own words only (plan §2). Claude may fix spelling, nothing else.
+interface Props { line?: string }
+const line = (Astro.props.line ?? '').trim();
+---
+{line ? <p class="owner-line"><strong>shadowbw:</strong> {line}</p> : <slot />}

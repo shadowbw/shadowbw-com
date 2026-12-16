@@ -1,0 +1,54 @@
+---
+// Home: status at a glance, benches, recently updated. Real data from the content collection.
+import StatusBadge from './StatusBadge.astro';
+import { BADGE_KINDS, BENCHES, badgeKind, getNotes, noteHref, isoDate, type Bench } from '../lib/notes';
+const all = await getNotes();
+const recent = all.slice(0, 8);
+const counts = Object.fromEntries(BADGE_KINDS.map((k) => [k, all.filter((n) => badgeKind(n.data) === k).length]));
+const benchCount = (b: string) => all.filter((n) => n.data.bench === b).length;
+---
+<div class="sbw-home">
+  <section aria-labelledby="sbw-glance">
+    <h2 id="sbw-glance">Status at a glance</h2>
+    <ul class="sbw-glance">
+      {BADGE_KINDS.map((k) => (
+        <li class="sbw-glance__cell" data-empty={counts[k] === 0 ? '' : undefined}>
+          <span class="sbw-glance__n">{counts[k]}</span>
+          <StatusBadge status={k} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="sbw-benches">
+    <h2 id="sbw-benches">Benches</h2>
+    <ul class="sbw-benches">
+      {(Object.keys(BENCHES) as Bench[]).map((key) => (
+        <li class="sbw-card sbw-card--link">
+          <a href={`/${key}/`} class="sbw-card__title">{BENCHES[key].title}</a>
+          <span class="sbw-mono-muted">/{key}</span>
+          <p>{BENCHES[key].blurb}</p>
+          <span class="sbw-mono-muted">{benchCount(key)} {benchCount(key) === 1 ? 'note' : 'notes'}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="sbw-recent">
+    <h2 id="sbw-recent">Recently updated</h2>
+    {recent.length === 0 ? <p>No published notes yet.</p> : (
+      <ul class="sbw-recent">
+        {recent.map((n) => (
+          <li>
+            <span class="sbw-recent__badge"><StatusBadge status={badgeKind(n.data)} /></span>
+            <a href={noteHref(n)} class="sbw-recent__title">{n.data.title}</a>
+            <span class="sbw-recent__meta">
+              <span>/{n.data.bench}</span>
+              <time datetime={isoDate(n.data.updated ?? n.data.date)}>{isoDate(n.data.updated ?? n.data.date)}</time>
+            </span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</div>

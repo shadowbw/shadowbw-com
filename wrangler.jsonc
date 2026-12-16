@@ -1,0 +1,20 @@
+// Cloudflare Workers with static assets (plan §11). Live on shadowbw.com since launch (2026-12-16).
+// worker.js runs first only to redirect www to the bare domain; everything else is static assets.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "shadowbw-com",
+  "compatibility_date": "2026-12-01",
+  "main": "worker.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "shadowbw.com", "custom_domain": true },
+    { "pattern": "www.shadowbw.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}
