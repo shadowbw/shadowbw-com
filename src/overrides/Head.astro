@@ -1,18 +1,87 @@
 ---
+// Head: Starlight's tags, plus the OG image, a shorter <title> suffix on long titles,
+// font preloads and JSON-LD (schema.org). The structured data states only what the page
+// shows: shadowbw as author and publisher, and the method page as publishingPrinciples.
 import Default from '@astrojs/starlight/components/Head.astro';
+import sansUrl from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import serifUrl from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2?url';
+import { BENCHES, getNotes, isoDate, METHOD_HREF, noteHref, published, SITE_TITLE, type Bench, type Doc } from '../lib/notes';
+
 const route = Astro.locals.starlightRoute;
 const id = route.id;
-const ogImage = Astro.site ? new URL(`/og/${id || 'index'}.png`, Astro.site).href : undefined;
+const site = Astro.site!;
+const abs = (p: string) => new URL(p, site).href;
+const ogImage = abs(`/og/${id || 'index'}.png`);
+const data = route.entry.data as Doc['data'];
 // Notes (front matter `bench:`) are articles; the home page, bench indexes, standing pages and
 // the 404 are not. The home page title is the site title alone, not "title | site title".
-const isNote = Boolean((route.entry.data as { bench?: string }).bench);
+const isNote = Boolean(data.bench);
 const siteTitle = route.siteTitle;
+const LONG = 70; // longer than this with the full site name: use the short suffix
 route.head = route.head.map((h) => {
   if (h.tag === 'title' && id === '') return { ...h, content: siteTitle };
+  if (h.tag === 'title' && `${data.title} | ${siteTitle}`.length > LONG) return { ...h, content: `${data.title} | shadowbw` };
   if (h.tag === 'meta' && h.attrs?.property === 'og:type' && !isNote) return { ...h, attrs: { ...h.attrs, content: 'website' } };
   return h;
 });
+
+const url = abs(id ? `/${id}/` : '/');
+const person = { '@type': 'Person', '@id': abs('/#shadowbw'), name: 'shadowbw', url: abs('/about/') };
+const crumb = (items: [string, string][]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(href) })),
+});
+const benchKey = (['legion', 'lab'] as Bench[]).find((b) => id === b);
+let graph: Record<string, unknown>[] = [];
+if (isNote) {
+  const bench = data.bench as Bench;
+  graph = [
+    {
+      '@type': 'TechArticle',
+      '@id': `${url}#article`,
+      headline: data.title,
+      description: data.description,
+      url,
+      mainEntityOfPage: url,
+      datePublished: isoDate(published(data)),
+      dateModified: isoDate(data.updated && data.updated > published(data) ? data.updated : published(data)),
+      inLanguage: 'en',
+      image: ogImage,
+      ...(data.area.length ? { keywords: data.area.join(', ') } : {}),
+      articleSection: BENCHES[bench].title,
+      author: { '@id': person['@id'] },
+      publisher: { '@id': person['@id'] },
+      publishingPrinciples: abs(METHOD_HREF),
+      isPartOf: { '@id': abs('/#website') },
+    },
+    person,
+    crumb([['Home', '/'], [BENCHES[bench].title, `/${bench}/`], [data.title, `/${id}/`]]),
+  ];
+} else if (id === '') {
+  graph = [
+    { '@type': 'WebSite', '@id': abs('/#website'), name: SITE_TITLE, alternateName: 'shadowbw', url, description: data.description, inLanguage: 'en', publisher: { '@id': person['@id'] } },
+    person,
+  ];
+} else if (benchKey) {
+  const notes = await getNotes(benchKey);
+  graph = [
+    {
+      '@type': 'CollectionPage', '@id': `${url}#page`, name: data.title, description: data.description, url, inLanguage: 'en',
+      isPartOf: { '@id': abs('/#website') },
+      mainEntity: { '@type': 'ItemList', itemListElement: notes.map((n, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(noteHref(n)), name: n.data.title })) },
+    },
+    crumb([['Home', '/'], [data.title, `/${id}/`]]),
+  ];
+} else if (id === 'about') {
+  graph = [{ '@type': 'ProfilePage', '@id': `${url}#page`, url, name: data.title, inLanguage: 'en', mainEntity: { ...person, publishingPrinciples: abs(METHOD_HREF) } }];
+}
+const jsonLd = graph.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c') : '';
 ---
 <Default />
-{ogImage && <meta property="og:image" content={ogImage} />}
-{ogImage && <meta name="twitter:image" content={ogImage} />}
+<link rel="preload" as="font" type="font/woff2" href={sansUrl} crossorigin />
+<link rel="preload" as="font" type="font/woff2" href={serifUrl} crossorigin />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:image" content={ogImage} />
+{jsonLd && <script type="application/ld+json" is:inline set:html={jsonLd} />}

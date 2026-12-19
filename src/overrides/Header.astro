@@ -1,46 +1,26 @@
 ---
-// Starlight's header (same parts and layout) plus compact section links in the right group.
-// /upstream is linked only once it is shown (5+ rows).
+// Site header: wordmark, three section links, search, theme button. No docs sidebar, so the
+// links are always visible (second row on small screens). /upstream is linked once it is
+// shown (5+ rows).
 import config from 'virtual:starlight/user-config';
 import Search from '@astrojs/starlight/components/Search.astro';
-import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
-import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
-import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import upstream from '../data/upstream.json';
 const links = [
-  { href: '/legion/', label: '/legion' },
-  { href: '/lab/', label: '/lab' },
-  ...(upstream.rows.length >= 5 ? [{ href: '/upstream/', label: '/upstream' }] : []),
-  { href: '/about/', label: '/about' },
+  { href: '/legion/', label: 'Legion' },
+  { href: '/lab/', label: 'Lab' },
+  ...(upstream.rows.length >= 5 ? [{ href: '/upstream/', label: 'Upstream' }] : []),
+  { href: '/about/', label: 'About' },
 ];
 const here = Astro.url.pathname;
 ---
-<div class="header">
-  <div class="title-wrapper sl-flex"><SiteTitle /></div>
-  <div class="sl-flex print:hidden">{config.pagefind && <Search />}</div>
-  <div class="sl-hidden md:sl-flex print:hidden right-group">
-    <nav class="sbw-header__nav" aria-label="Sections">
-      {links.map((l) => <a href={l.href} aria-current={here.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
-    </nav>
-    <div class="sl-flex social-icons"><SocialIcons /></div>
-    <ThemeSelect />
+<div class="sbw-header">
+  <a href="/" class="sbw-wordmark" aria-label="shadowbw lab notes, home"><b>shadowbw</b> lab notes</a>
+  <nav class="sbw-header__nav print:hidden" aria-label="Sections">
+    {links.map((l) => <a href={l.href} aria-current={here.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
+  </nav>
+  <div class="sbw-header__tools print:hidden">
+    {config.pagefind && <Search />}
+    <ThemeToggle />
   </div>
 </div>
-
-<style>
-  .header { display: flex; gap: var(--sl-nav-gap); justify-content: space-between; align-items: center; height: 100%; }
-  .title-wrapper { overflow: clip; padding: 0.25rem; margin: -0.25rem; min-width: 0; }
-  .right-group, .social-icons { gap: 1rem; align-items: center; }
-  .social-icons::after { content: ''; height: 1.5rem; border-inline-end: 1px solid var(--sl-color-hairline); }
-  @media (min-width: 50rem) {
-    :global(:root[data-has-sidebar]) { --__sidebar-pad: calc(2 * var(--sl-nav-pad-x)); }
-    :global(:root:not([data-has-toc])) { --__toc-width: 0rem; }
-    .header {
-      --__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
-      --__main-column-fr: calc((100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) - (2 * var(--__toc-width, var(--sl-nav-pad-x))) - var(--sl-content-inline-start, 0rem) - var(--sl-content-width)) / 2);
-      display: grid;
-      grid-template-columns: minmax(calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))), auto) 1fr auto;
-      align-content: center;
-    }
-  }
-</style>

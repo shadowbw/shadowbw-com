@@ -1,14 +1,8 @@
 ---
-// One upstream report: GitHub icon + owner/repo#id + state pill (front matter `upstream`).
-import { Icon } from '@astrojs/starlight/components';
+// One upstream report in the fact sheet: owner/repo#id (linked when there is a URL), then its state.
 import { upstreamRef } from '../lib/notes';
 interface Props { item: { project: string; url: string; state: string } }
 const { item } = Astro.props;
 const ref = upstreamRef(item);
-const isGh = /github\.com/.test(item.url) || !item.url;
 ---
-<div class="sbw-upstream">
-  {isGh && <Icon name="github" size="1rem" class="sbw-upstream__icon" />}
-  {item.url ? <a href={item.url} class="sbw-upstream__ref">{ref}</a> : <span class="sbw-upstream__ref">{ref}</span>}
-  <span class="sbw-pill" data-state={item.state}>{item.state}</span>
-</div>
+<span class="sbw-upstream">{item.url ? <a href={item.url}>{ref}</a> : ref}, {item.state.replace(/-/g, ' ')}</span>

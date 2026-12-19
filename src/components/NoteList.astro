@@ -1,10 +1,12 @@
 ---
-// Bench index: note cards grouped as before (legion: status then area; lab: topic), plus a
-// status filter. The filter is hidden without JavaScript, so every card shows.
+// Bench index: a ruled list of notes with their descriptions, grouped as before (legion:
+// status then area; lab: topic). A status filter appears only once a bench has 12+ notes;
+// it is hidden without JavaScript, so every note shows.
 import StatusBadge from './StatusBadge.astro';
-import { badgeKind, BADGE_KINDS, getNotes, isoDate, noteHref, STATUS_META, TOPIC_LABELS, type Bench, type Doc } from '../lib/notes';
+import { badgeKind, BADGE_KINDS, getNotes, isoDate, noteHref, STATUS_META, RECIPE_META, TOPIC_LABELS, type Bench, type Doc } from '../lib/notes';
 interface Props { bench: Bench }
 const { bench } = Astro.props;
+const FILTER_FROM = 12;
 const notes = await getNotes(bench);
 const groups = new Map<string, Doc[]>();
 if (bench === 'legion') {
@@ -16,28 +18,32 @@ if (bench === 'legion') {
   for (const n of notes) groups.get(TOPIC_LABELS[n.data.topic ?? 'other'])!.push(n);
 }
 const present = BADGE_KINDS.filter((k) => notes.some((n) => badgeKind(n.data) === k));
+const word = (k: string) => (k === 'recipe' ? RECIPE_META.word : STATUS_META[k].word);
+// On the legion bench the group heading already is the status, so rows do not repeat it.
+const showStatus = bench !== 'legion';
 ---
-<div class="note-list">
+<div class="note-list sbw-wide-page not-content">
   {notes.length === 0 && <p>No published notes yet.</p>}
-  {present.length > 1 && (
+  {notes.length >= FILTER_FROM && present.length > 1 && (
     <div class="sbw-filter" data-sbw-filter hidden role="group" aria-label="Filter by status">
-      <span class="sbw-mono-muted">filter:</span>
-      <button type="button" data-status="" aria-pressed="true">all</button>
-      {present.map((k) => <button type="button" data-status={k} aria-pressed="false">{k}</button>)}
+      <span>Show:</span>
+      <button type="button" data-status="" aria-pressed="true">All</button>
+      {present.map((k) => <button type="button" data-status={k} aria-pressed="false">{word(k)}</button>)}
     </div>
   )}
   {[...groups].filter(([, l]) => l.length).map(([label, list]) => (
     <section data-sbw-group>
       <h2>{label}</h2>
-      <ul class="sbw-cards">
+      <ul class="sbw-rows">
         {list.map((n) => (
-          <li class="sbw-card sbw-card--link sbw-note-card" data-sbw-card data-status={badgeKind(n.data) ?? ''}>
-            <div class="sbw-note-card__top">
-              <StatusBadge status={badgeKind(n.data)} />
-              {n.data.last_verified && <span class="sbw-mono-muted">verified <time datetime={isoDate(n.data.last_verified)}>{isoDate(n.data.last_verified)}</time></span>}
-            </div>
-            <a href={noteHref(n)} class="sbw-card__title">{n.data.title}</a>
-            {n.data.area.length > 0 && <p class="sbw-tags">{n.data.area.map((a) => <span>#{a}</span>)}</p>}
+          <li class="sbw-row sbw-row--full" data-sbw-card data-status={badgeKind(n.data) ?? ''}>
+            <a href={noteHref(n)} class="sbw-row__title">{n.data.title}</a>
+            {n.data.description && <p class="sbw-row__desc">{n.data.description}</p>}
+            <p class="sbw-row__facts">
+              {showStatus && <StatusBadge status={badgeKind(n.data)} />}
+              {n.data.last_verified && <span>verified <time datetime={isoDate(n.data.last_verified)}>{isoDate(n.data.last_verified)}</time></span>}
+              {n.data.area.length > 0 && <span>{n.data.area.join(', ')}</span>}
+            </p>
           </li>
         ))}
       </ul>

@@ -1,0 +1,24 @@
+---
+// End of a note: up to four other notes from the same bench (shared area words first, then
+// newest) and a link to the bench index. Replaces Starlight's Prev/Next cards.
+import StatusBadge from './StatusBadge.astro';
+import { badgeKind, BENCHES, getNotes, noteHref, relatedNotes, type Doc } from '../lib/notes';
+interface Props { entry: Doc }
+const { entry } = Astro.props;
+const bench = entry.data.bench!;
+const more = relatedNotes(entry, await getNotes(bench));
+---
+<nav class="sbw-more not-content" data-pagefind-ignore aria-labelledby="sbw-more">
+  <h2 id="sbw-more">More from this bench</h2>
+  {more.length > 0 && (
+    <ul class="sbw-rows">
+      {more.map((n) => (
+        <li class="sbw-row sbw-row--compact">
+          <a href={noteHref(n)} class="sbw-row__title">{n.data.title}</a>
+          <span class="sbw-row__meta"><StatusBadge status={badgeKind(n.data)} /></span>
+        </li>
+      ))}
+    </ul>
+  )}
+  <p class="sbw-more__all"><a href={`/${bench}/`}>All notes in {BENCHES[bench].title}</a></p>
+</nav>

@@ -1,16 +1,13 @@
 ---
-import Default from '@astrojs/starlight/components/Footer.astro';
 import { CORRECTIONS_REPO, METHOD_HREF } from '../lib/notes';
 ---
-<Default />
-<footer class="sbw-footer">
-  <p class="sbw-footer__colophon">
-    <span>shadowbw</span><span aria-hidden="true"> · </span>
-    <a href={METHOD_HREF}>How this is written</a><span aria-hidden="true"> · </span>
-    <a href="/rss.xml">RSS</a><span aria-hidden="true"> · </span>
+<footer class="sbw-footer" data-pagefind-ignore>
+  <p>shadowbw lab notes. Text <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code snippets <a href="https://opensource.org/license/mit">MIT</a>.</p>
+  <p class="sbw-footer__links print:hidden">
+    <a href="/about/">About</a>
+    <a href={METHOD_HREF}>How this is written</a>
+    <a href="/rss.xml">RSS</a>
     <a href={`${CORRECTIONS_REPO}/issues`}>Corrections</a>
-  </p>
-  <p class="sbw-footer__licence">
-    Text <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · code snippets <a href="https://opensource.org/license/mit">MIT</a>
+    <a href="https://github.com/shadowbw">GitHub</a>
   </p>
 </footer>

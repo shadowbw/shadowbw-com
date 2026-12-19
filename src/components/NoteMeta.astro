@@ -1,35 +1,60 @@
 ---
-// Note header (PageTitle override): badge + upstream pill, h1, meta row, tested versions,
-// upstream cards, disclosure.
+// Note header (PageTitle override): bench link, h1, a small fact sheet (status, dates,
+// upstream, tested versions) and the disclosure.
 import StatusBadge from './StatusBadge.astro';
 import Disclosure from './Disclosure.astro';
 import UpstreamCard from './UpstreamCard.astro';
-import { badgeKind, isoDate, type Doc } from '../lib/notes';
+import { badgeKind, BENCHES, isoDate, type Doc } from '../lib/notes';
 interface Props { data: Doc['data'] }
 const { data } = Astro.props;
-const states = [...new Set(data.upstream.map((u) => u.state))];
+const bench = BENCHES[data.bench!];
 const versions = Object.entries(data.versions ?? {});
+const bare = (v: string) => v.replace(/\s*\(.*\)\s*$/, '');
+const HEAD = 3;
+const needsDetails = versions.length > HEAD || versions.some(([, v]) => bare(v) !== v);
+const updated = data.updated && isoDate(data.updated) !== isoDate(data.last_verified) ? data.updated : undefined;
 ---
 <header class="sbw-note-head">
-  <div class="sbw-note-head__row">
-    <StatusBadge status={badgeKind(data)} />
-    {states.length > 0 && <span class="sbw-pill">upstream: {states.join(' / ')}</span>}
-  </div>
+  <p class="sbw-crumb" data-pagefind-ignore><a href={`/${data.bench}/`}>{bench.title}</a></p>
   <h1 id="_top">{data.title}</h1>
-  <p class="sbw-meta">
-    {data.last_verified && <span>Last verified: <time datetime={isoDate(data.last_verified)}>{isoDate(data.last_verified)}</time></span>}
-    <span class="sbw-sep" aria-hidden="true">·</span>
-    {data.verification === 'from-logs'
-      ? <span class="sbw-meta__verify"><svg aria-hidden="true" set:html={'<path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M6 7.5h4M6 10h4"/>'} width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />checked against logs, not reproduced</span>
-      : <span class="sbw-meta__verify"><svg aria-hidden="true" set:html={'<path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v2.5h-2.5"/>'} width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />reproduced</span>}
-  </p>
-  {versions.length > 0 && (
-    <ul class="sbw-versions" aria-label="Tested versions">
-      {versions.map(([k, v]) => <li><span class="sbw-versions__k">{k}</span> <span class="sbw-versions__v">{v}</span></li>)}
-    </ul>
-  )}
-  {data.upstream.length > 0 && (
-    <div class="sbw-upstreams">{data.upstream.map((u) => <UpstreamCard item={u} />)}</div>
-  )}
+  <dl class="sbw-spec" data-pagefind-ignore>
+    <div>
+      <dt>{data.status ? 'Status' : 'Type'}</dt>
+      <dd><StatusBadge status={badgeKind(data)} /></dd>
+    </div>
+    {data.last_verified && (
+      <div>
+        <dt>Verified</dt>
+        <dd>
+          <span class="sr-only">Last verified: </span><time datetime={isoDate(data.last_verified)}>{isoDate(data.last_verified)}</time>
+          {updated && <span class="sbw-spec__aside"> · updated <time datetime={isoDate(updated)}>{isoDate(updated)}</time></span>}
+        </dd>
+      </div>
+    )}
+    {data.upstream.length > 0 && (
+      <div>
+        <dt>Upstream</dt>
+        <dd>{data.upstream.map((u, i) => <>{i > 0 && '; '}<UpstreamCard item={u} /></>)}</dd>
+      </div>
+    )}
+    {versions.length > 0 && (
+      <div>
+        <dt>Tested on</dt>
+        <dd>
+          {needsDetails ? (
+            <details class="sbw-versions">
+              <summary>
+                {versions.slice(0, HEAD).map(([k, v], i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span class="sbw-ver">{k} <code>{bare(v)}</code></span></>)}
+                <span class="sbw-versions__more">{versions.length > HEAD ? `all ${versions.length}` : 'details'}</span>
+              </summary>
+              <ul>{versions.map(([k, v]) => <li>{k} <code>{v}</code></li>)}</ul>
+            </details>
+          ) : (
+            versions.map(([k, v], i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span class="sbw-ver">{k} <code>{v}</code></span></>)
+          )}
+        </dd>
+      </div>
+    )}
+  </dl>
   <Disclosure data={data} />
 </header>

@@ -1,13 +1,13 @@
 ---
-import { BENCHES } from '../lib/notes';
+import { BENCHES, type Bench } from '../lib/notes';
 ---
-<div class="sbw-404 sbw-card">
-  <h1 id="_top" class="sbw-404__head">404 // not found</h1>
+<div class="sbw-404 not-content">
+  <h1 id="_top">Page not found</h1>
   <p>No page lives at this address. Notes keep their address once published, so it may have been mistyped.</p>
-  <p class="sbw-mono-muted">Try the search box at the top (Ctrl K), or start from a bench:</p>
-  <ul class="sbw-404__links">
-    {Object.entries(BENCHES).map(([k]) => <li><a class="sbw-pill sbw-pill--link" href={`/${k}/`}>/{k}</a></li>)}
-    <li><a class="sbw-pill sbw-pill--link" href="/about/">/about</a></li>
-    <li><a class="sbw-pill sbw-pill--link" href="/">home</a></li>
+  <p>Try the search box at the top (Ctrl K), or start from a bench:</p>
+  <ul>
+    {(Object.keys(BENCHES) as Bench[]).map((k) => <li><a href={`/${k}/`}>{BENCHES[k].title}</a></li>)}
+    <li><a href="/about/">About</a></li>
+    <li><a href="/">Home</a></li>
   </ul>
 </div>

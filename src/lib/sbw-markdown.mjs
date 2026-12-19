@@ -1,6 +1,7 @@
 // Small hast steps for note pages, as a Sätteri hast plugin (Astro 7's Markdown processor).
 // 1. Tables: wrapped in a focusable, horizontally scrolling container.
 // 2. "Works / partial / broken" cells: an aria-hidden icon before the text (text unchanged).
+// 2b. Header cells in a thead get scope="col".
 // 3. The list right after the "History" heading becomes a timeline: date column + entry.
 // Note content is not changed: only wrappers, classes and aria-hidden icons are added.
 
@@ -51,6 +52,14 @@ export function sbwHastPlugin() {
         filter: ['table'],
         visit(node, ctx) {
           ctx.wrapNode(node, { type: 'element', tagName: 'div', properties: { className: ['sbw-table-wrap'], tabIndex: 0, role: 'region', ariaLabel: 'Table (scrolls sideways)' }, children: [] });
+        },
+      },
+      {
+        filter: ['th'],
+        visit(node, ctx) {
+          const row = ctx.parent(node);
+          const section = row && ctx.parent(row);
+          if (section && section.tagName === 'thead' && !node.properties?.scope) node.properties = { ...node.properties, scope: 'col' };
         },
       },
       {

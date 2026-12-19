@@ -1,23 +1,24 @@
 ---
-// Status badge: icon + lowercase mono label + border style (dashed/solid/dotted), so it
-// reads without colour. `status` is a note status or `recipe`.
+// Status mark: a 12px glyph + the status in words. The glyph's shape differs per status
+// (open circle, half circle, arrow, outlined check, solid check, slashed circle), so the
+// meaning never rests on colour. `status` is a note status or `recipe` (no glyph).
 import { STATUS_META, RECIPE_META } from '../lib/notes';
 interface Props { status?: string }
 const { status } = Astro.props;
 const meta = status === 'recipe' ? RECIPE_META : status ? STATUS_META[status] : undefined;
+const O = '<circle cx="6" cy="6" r="4.75"/>';
 const ICONS: Record<string, string> = {
-  found: '<circle cx="8" cy="8" r="5.5"/>',
-  workaround: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" stroke="none"/>',
-  reported: '<path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/>',
-  'fix-merged': '<circle cx="5" cy="3.75" r="1.5"/><circle cx="5" cy="12.25" r="1.5"/><circle cx="11.5" cy="8" r="1.5"/><path d="M5 5.25v5.5M5 5.5c0 2.25 2.25 2.5 5 2.5"/>',
-  resolved: '<circle cx="8" cy="8" r="5.5"/><path d="m5.6 8.1 1.7 1.7 3.2-3.4"/>',
-  wontfix: '<circle cx="8" cy="8" r="5.5"/><path d="M4.1 11.9 11.9 4.1"/>',
-  recipe: '<path d="m3 4.5 3.25 3.5L3 11.5M8 11.5h5"/>',
+  found: O,
+  workaround: `${O}<path d="M6 1.25a4.75 4.75 0 0 1 0 9.5z" fill="currentColor" stroke="none"/>`,
+  reported: '<path d="M2.75 9.25 9 3M4.25 2.75h5v5"/>',
+  'fix-merged': `${O}<path d="m3.9 6.1 1.5 1.5 2.7-3"/>`,
+  resolved: '<circle cx="6" cy="6" r="5.5" fill="currentColor" stroke="none"/><path d="m3.6 6.1 1.7 1.7 3.1-3.4" stroke="var(--sbw-page)"/>',
+  wontfix: `${O}<path d="M2.7 9.3 9.3 2.7"/>`,
 };
 ---
 {meta && (
-  <span class="sbw-badge" data-status={status} title={meta.help}>
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[status!]} />
-    <span class="sr-only">{status === 'recipe' ? 'Type: ' : 'Status: '}</span>{meta.label}
+  <span class="sbw-status" data-status={status} title={meta.help}>
+    {ICONS[status!] && <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[status!]} />}
+    <span class="sr-only">{status === 'recipe' ? 'Type: ' : 'Status: '}</span>{meta.word}
   </span>
 )}

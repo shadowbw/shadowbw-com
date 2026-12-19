@@ -6,23 +6,23 @@ export type Bench = 'legion' | 'lab';
 export const SITE_TITLE = 'shadowbw lab notes';
 export const CORRECTIONS_REPO = 'https://github.com/shadowbw/shadowbw-com';
 
-export const BENCHES: Record<Bench, { title: string; blurb: string }> = {
-  legion: { title: 'Omarchy on a Legion', blurb: 'Hardware and distro problems on the Legion 5 15AGP11.' },
-  lab: { title: 'Linux, self-hosting & tooling', blurb: 'Traps and fixes from Linux desktops, a small home lab, and the tools around them.' },
+export const BENCHES: Record<Bench, { title: string; short: string; blurb: string; standing: { href: string; label: string } }> = {
+  legion: { title: 'Omarchy on a Legion', short: 'Legion', blurb: 'Hardware and distro problems on the Legion 5 15AGP11.', standing: { href: '/legion/machine/', label: 'The machine' } },
+  lab: { title: 'Linux, self-hosting & tooling', short: 'Lab', blurb: 'Traps and fixes from Linux desktops, a small home lab, and the tools around them.', standing: { href: '/lab/overview/', label: 'The lab by role and tool' } },
 };
 
 /** Icon + lowercase text + border style carry the meaning; colour is decoration only.
  *  `recipe` is not a status but a note type; it gets a badge of its own. */
-export const STATUS_META: Record<string, { label: string; heading: string; help: string }> = {
-  found: { label: 'found', heading: 'Found', help: 'Problem confirmed, no workaround yet' },
-  workaround: { label: 'workaround', heading: 'Workaround', help: 'A workaround exists; not fixed upstream' },
-  reported: { label: 'reported', heading: 'Reported upstream', help: 'Reported to the upstream project' },
-  'fix-merged': { label: 'fix-merged', heading: 'Fix merged upstream', help: 'Fixed upstream, not yet released or verified here' },
-  resolved: { label: 'resolved', heading: 'Resolved', help: 'Fixed and verified; workaround removed' },
-  wontfix: { label: 'wontfix', heading: "Won't fix", help: 'Upstream will not fix it' },
+export const STATUS_META: Record<string, { label: string; word: string; heading: string; help: string }> = {
+  found: { label: 'found', word: "Found", heading: 'Found', help: 'Problem confirmed, no workaround yet' },
+  workaround: { label: 'workaround', word: "Workaround", heading: 'Workaround', help: 'A workaround exists; not fixed upstream' },
+  reported: { label: 'reported', word: "Reported upstream", heading: 'Reported upstream', help: 'Reported to the upstream project' },
+  'fix-merged': { label: 'fix-merged', word: "Fix merged", heading: 'Fix merged upstream', help: 'Fixed upstream, not yet released or verified here' },
+  resolved: { label: 'resolved', word: "Resolved", heading: 'Resolved', help: 'Fixed and verified; workaround removed' },
+  wontfix: { label: 'wontfix', word: "Won't fix", heading: "Won't fix", help: 'Upstream will not fix it' },
 };
 export const BADGE_KINDS = [...Object.keys(STATUS_META), 'recipe'] as const;
-export const RECIPE_META = { label: 'recipe', help: 'A how-to recipe, not a bug' };
+export const RECIPE_META = { label: 'recipe', word: 'Recipe', help: 'A how-to recipe, not a bug' };
 
 /** Badge kind for a note: its status, or `recipe` for recipes without one. */
 export const badgeKind = (d: Doc['data']) => d.status ?? (d.type === 'recipe' ? 'recipe' : undefined);
@@ -39,6 +39,12 @@ export async function getNotes(bench?: Bench): Promise<Doc[]> {
   return notes.sort((a, b) => sortDate(b) - sortDate(a));
 }
 
+/** Publication date: a note goes out on or after `publish_after`, so the later of that and
+ *  `date` (the date on the note itself, which can be the day of the incident). */
+export const published = (n: Doc['data']) => {
+  const d = n.date ?? new Date(0);
+  return n.publish_after && n.publish_after.getTime() > d.getTime() ? n.publish_after : d;
+};
 export const sortDate = (n: Doc) => (n.data.updated ?? n.data.date ?? new Date(0)).getTime();
 export const isoDate = (d?: Date) => (d ? d.toISOString().slice(0, 10) : '');
 export const noteHref = (n: Doc) => `/${n.id}/`;
@@ -57,8 +63,18 @@ export function legionCounts(notes: Doc[]) {
 
 export const METHOD_HREF = '/about/how-this-is-written/';
 
-/** Disclosure line, plan §10. AI-drafted notes get one compact line whose parts are joined
- *  with " · " and followed by a link to the method page (`link: true`). */
+/** Other notes to read after `note`: same bench, most shared `area` words first, then newest. */
+export function relatedNotes(note: Doc, all: Doc[], max = 4): Doc[] {
+  const mine = new Set(note.data.area);
+  const shared = (n: Doc) => n.data.area.filter((a) => mine.has(a)).length;
+  return all
+    .filter((n) => n.id !== note.id && n.data.bench === note.data.bench)
+    .sort((a, b) => shared(b) - shared(a) || sortDate(b) - sortDate(a))
+    .slice(0, max);
+}
+
+/** Disclosure line, plan §10. AI-drafted notes get one compact line of short sentences,
+ *  followed by a link to the method page (`link: true`). */
 export function disclosure(d: Doc['data']): { parts: string[]; link: boolean } {
   if (d.authorship === 'human-written') return { parts: ['Written by shadowbw.'], link: false };
   if (d.authorship === 'human-written-ai-edited')
