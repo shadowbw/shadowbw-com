@@ -8,7 +8,7 @@ export const CORRECTIONS_REPO = 'https://github.com/shadowbw/shadowbw-com';
 
 export const BENCHES: Record<Bench, { title: string; blurb: string }> = {
   legion: { title: 'Omarchy on a Legion', blurb: 'Hardware and distro problems on the Legion 5 15AGP11.' },
-  lab: { title: 'Homelab and self-hosting', blurb: 'Traps and fixes from running a small home lab.' },
+  lab: { title: 'Linux, self-hosting & tooling', blurb: 'Traps and fixes from Linux desktops, a small home lab, and the tools around them.' },
 };
 
 /** Icon + lowercase text + border style carry the meaning; colour is decoration only.
@@ -66,7 +66,7 @@ export function disclosure(d: Doc['data']): { parts: string[]; link: boolean } {
   if (d.verification === 'from-logs')
     return {
       parts: [
-        'Drafted by Claude (an AI) from the original logs of a past incident on my own systems',
+        'Drafted by Claude (an AI) from the original logs of a past incident on systems run by shadowbw',
         'Checked against those logs, not reproduced',
         'Reviewed and approved by shadowbw',
       ],
@@ -74,7 +74,7 @@ export function disclosure(d: Doc['data']): { parts: string[]; link: boolean } {
     };
   return {
     parts: [
-      'Drafted by Claude (an AI) from logs of work on my own systems',
+      'Drafted by Claude (an AI) from logs of work on systems run by shadowbw',
       `Re-checked ${isoDate(d.last_verified)}`,
       'Reviewed and approved by shadowbw',
     ],

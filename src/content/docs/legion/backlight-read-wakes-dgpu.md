@@ -1,15 +1,13 @@
 ---
-title: "Reading nvidia_0/actual_brightness wakes a suspended NVIDIA GPU (Legion
-  5 15AGP11)"
-description: "In hybrid mode on the Legion 5 15AGP11, a plain read of
-  /sys/class/backlight/nvidia_0/actual_brightness as a normal user takes about
-  0.87-0.92 s and moves the runtime-suspended RTX 5070 from suspended to active,
-  although the panel is on the AMD iGPU."
+title: "Reading nvidia_0/actual_brightness wakes a suspended RTX 5070 (Legion 5)"
+description: "Legion 5 15AGP11, hybrid mode: reading nvidia_0/actual_brightness
+  takes about 0.9 s and wakes a runtime-suspended RTX 5070 that drives no
+  panel."
 approved: true
 bench: legion
 type: casebook
 date: 2026-12-14
-updated: 2026-12-16
+updated: 2026-12-18
 last_verified: 2026-12-16
 verification: reproduced
 status: reported
@@ -21,7 +19,8 @@ upstream:
       state: open
     }
 authorship: ai-drafted
-shadowbw_line: ""
+shadowbw_line: "If your NVIDIA GPU won't stay asleep, look for anything reading
+  its backlight file."
 publish_after: 2026-12-16
 hardware: legion-5-15agp11
 versions:
@@ -39,7 +38,7 @@ Reading `brightness` in the same folder returns at once and leaves the GPU suspe
 
 ## Environment
 
-The laptop on the machine page ([`/legion/machine/`](/legion/machine/)), in hybrid mode. Checked on 2026-12-16:
+The laptop on [the machine page](/legion/machine/), in hybrid mode. Checked on 2026-12-16:
 
 - The panel is eDP-1 on the AMD GPU, with the `amdgpu_bl1` backlight. The NVIDIA GPU's own connector, `card0-eDP-2`, is `disconnected`.
 - `/sys/class/backlight/nvidia_0` is still registered: type `raw`, maximum 100.
@@ -99,4 +98,4 @@ This note can be closed when the reproduction above leaves the GPU `suspended` a
 
 - 2026-12-14: Reproduced 3 of 3 (913, 919, 914 ms) on driver 620.85.02.
 - 2026-12-15: Data added to NVIDIA/open-gpu-kernel-modules#1413.
-- 2026-12-16: Reproduced again, 3 of 3 (868, 866, 870 ms), with `brightness` as the control (1-2 ms, GPU stayed suspended). Note drafted.
+- 2026-12-16: Reproduced again, 3 of 3 (868, 866, 870 ms), with `brightness` as the control (1-2 ms, GPU stayed suspended).

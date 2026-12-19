@@ -21,7 +21,7 @@ shadowbw's own voice is one optional line per note, marked **shadowbw:**. It is 
 3. **Drafted** from named sources only. The sources are listed in the private draft.
 4. **Claims ledger.** Every number, version, path, log line and command is mapped to the file and line it came from.
 5. **Re-run.** Commands and their undo are run again where that is safe, and the date and versions are recorded. A past incident that cannot be re-run is marked as checked against the logs only.
-6. **Second check.** A separate AI session with no other context reads only the draft and its sources, and lists anything the sources do not support. Those lines are fixed or cut.
+6. **Second check.** A separate AI session with no other context reads only the draft and its sources. It lists anything the sources do not support, and it checks that the note is technically right for a reader: that copy-paste commands work as written, and that systemd, shell and command-line behaviour is what the note says. Those lines are fixed or cut.
 7. **Scanned** automatically for private details (below). Any hit stops the page.
 8. **Reviewed by shadowbw**, using a five-item checklist: it happened on the owner's own gear; two ledger rows spot-checked against their sources; nothing locates or identifies anything; no sentence they would not say; their line is their own, or there is none.
 9. **Published** only after shadowbw approves. The built site is scanned again before it goes up.
@@ -38,9 +38,9 @@ The scan checks the source and the built site, including the feeds, sitemap and 
 Every note shows its status, the date it was last verified, and one compact line that links back to this page:
 
 - Drafted and re-checked:
-  > Drafted by Claude (an AI) from logs of work on my own systems · Re-checked *date* · Reviewed and approved by shadowbw
+  > Drafted by Claude (an AI) from logs of work on systems run by shadowbw · Re-checked *date* · Reviewed and approved by shadowbw
 - Drafted from the logs of a past incident:
-  > Drafted by Claude (an AI) from the original logs of a past incident on my own systems · Checked against those logs, not reproduced · Reviewed and approved by shadowbw
+  > Drafted by Claude (an AI) from the original logs of a past incident on systems run by shadowbw · Checked against those logs, not reproduced · Reviewed and approved by shadowbw
 - Written by shadowbw: "Written by shadowbw."
 
 A box marked **shadowbw:** at the end of a note holds shadowbw's own words, dictated and left unedited apart from spelling. Everything else in an AI-drafted note was written by Claude.

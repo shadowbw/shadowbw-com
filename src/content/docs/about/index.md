@@ -9,12 +9,12 @@ sidebar:
 
 **shadowbw lab notes** is shadowbw's public notebook of fixes with evidence.
 
-Each note records one problem from shadowbw's own gear: what it looked like, what caused it, the fix or workaround and how to undo it, and where it stands upstream. Notes are drafted by Claude (an AI) from the logs of the work and approved by shadowbw before they go up. How this is written ([`/about/how-this-is-written/`](/about/how-this-is-written/)) has the details.
+Each note records one problem from shadowbw's own gear: what it looked like, what caused it, the fix or workaround and how to undo it, and where it stands upstream. Notes are drafted by Claude (an AI) from the logs of the work and approved by shadowbw before they go up. [How this is written](/about/how-this-is-written/) has the details.
 
 ## The benches
 
-- **[Omarchy on a Legion](/legion/)**: hardware and distro problems on one Lenovo Legion 5 15AGP11 running Omarchy: GPU, power, sleep, docking, drivers. The hardware is on the machine page ([`/legion/machine/`](/legion/machine/)).
-- **[Homelab and self-hosting](/lab/)**: traps and fixes from running a small home lab. It is described by role only on the lab by role ([`/lab/overview/`](/lab/overview/)).
+- **[Omarchy on a Legion](/legion/)**: hardware and distro problems on one Lenovo Legion 5 15AGP11 running Omarchy: GPU, power, sleep, docking, drivers. The hardware is listed on [the machine page](/legion/machine/).
+- **[Linux, self-hosting & tooling](/lab/)**: traps and fixes from Linux desktops and laptops, a small home lab, DNS and mail records, and the tools around them, such as backups and AI helpers. The home lab is described by role only, in [the lab by role and tool](/lab/overview/).
 
 ## What is not here
 

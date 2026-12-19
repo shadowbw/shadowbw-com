@@ -6,7 +6,7 @@ export async function feed(context: APIContext, bench?: Bench) {
   const notes = await getNotes(bench);
   return rss({
     title: bench ? `${SITE_TITLE}: ${BENCHES[bench].title}` : SITE_TITLE,
-    description: bench ? BENCHES[bench].blurb : 'Fixes with evidence: Omarchy on a Legion, and homelab and self-hosting.',
+    description: bench ? BENCHES[bench].blurb : 'Fixes with evidence: Omarchy on a Legion, and Linux, self-hosting and tooling.',
     site: context.site!,
     items: notes.map((n) => ({
       title: n.data.title,

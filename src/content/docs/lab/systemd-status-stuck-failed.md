@@ -1,14 +1,13 @@
 ---
-title: "A systemd job still shows \"failed\" after the fix worked: running the
-  script by hand does not clear it"
-description: "systemctl is-failed keeps reporting a service as failed after its
-  script has been fixed and run successfully by hand, because systemd keeps the
-  unit's last result until the unit runs again or reset-failed clears it."
+title: "systemctl is-failed says failed after the fix: a run by hand won't clear it"
+description: "systemctl is-failed shows a fixed service as failed: a run by hand
+  skips the unit. Start it through systemd or reset-failed. Plus an is-failed
+  trap."
 approved: true
 bench: lab
 type: casebook
 date: 2026-08-30
-updated: 2026-12-16
+updated: 2026-12-18
 last_verified: 2026-12-16
 verification: reproduced
 status: resolved
@@ -17,7 +16,8 @@ area: [ systemd, monitoring ]
 stack: [ systemd ]
 upstream: []
 authorship: ai-drafted
-shadowbw_line: ""
+shadowbw_line: "My status page showed a fixed backup as broken for 14 hours. Now
+  I start the unit, not the script."
 fixed_on: 2026-08-30
 publish_after: 2026-12-16
 ---
@@ -35,7 +35,7 @@ The job's script was run by hand after the fix and finished without error, but t
 
 ## Environment
 
-A small home lab ([`/lab/overview/`](/lab/overview/)). The job was a scheduled off-site sync of backups, run as a systemd service inside a container on the hypervisor. A status page checked it with `systemctl is-failed`. The unit name here, `example-sync.service`, is a stand-in.
+A small home lab (see [the lab by role and tool](/lab/overview/)). The job was a scheduled off-site sync of backups, run as a systemd service inside a container on the hypervisor. A status page checked it with `systemctl is-failed`. The unit name here, `example-sync.service`, is a stand-in.
 
 ## Ruled out
 
@@ -67,6 +67,8 @@ $ systemctl --user is-failed example-sync.service
 inactive
 ```
 
+In this reproduction, `inactive` alone does not prove the run succeeded: a transient unit that finishes successfully is unloaded straight away, and `is-failed` prints `inactive` for a unit that is not loaded at all. Re-run on 2026-12-18 (systemd 262), the unit read `LoadState=not-found` after the successful start, and `is-failed` exited 4. A unit with a file on disk, like the real job, stays loaded and reads `Result=success` instead.
+
 ## Fix or workaround
 
 Run the job through its unit:
@@ -82,6 +84,14 @@ To clear the record without running the job, `sudo systemctl reset-failed exampl
 
 Drop `sudo` and add `--user` for user units. Neither command changes any configuration. `start` does run the job itself (here, an upload), so run it only once the job is safe to run; `reset-failed` runs nothing.
 
+**A trap for health checks.** `systemctl is-failed` prints `inactive` and exits non-zero for any unit it cannot find, including a misspelled name. A check that only looks for the word `failed` will then report a typo, or a unit that was removed, as healthy. Ask for the load state and the last result as well:
+
+```bash
+systemctl show example-sync.service -p LoadState,ActiveState,Result
+```
+
+`LoadState=not-found` means the name is wrong or the unit is gone; `Result=success` means the last run through systemd succeeded.
+
 ## Upstream
 
 None. This is documented systemd behaviour.
@@ -89,4 +99,5 @@ None. This is documented systemd behaviour.
 ## History
 
 - 2026-08-30: An off-site sync job failed on a storage quota. The quota was raised and the script was run by hand, which succeeded, but the status page kept reporting the job as failed for about 14 hours until the job was started through its unit.
-- 2026-12-16: Reproduced with a transient user unit on the laptop (systemd 262): the state stayed `failed` after a successful run by hand and cleared after `systemctl --user start`. `reset-failed` also cleared it. Note drafted.
+- 2026-12-16: Reproduced with a transient user unit on the laptop (systemd 262): the state stayed `failed` after a successful run by hand and cleared after `systemctl --user start`. `reset-failed` also cleared it.
+- 2026-12-18: Added the `is-failed` caveat: for a missing or unloaded unit it prints `inactive` too (checked with a misspelled unit name and with the transient unit after its successful run).

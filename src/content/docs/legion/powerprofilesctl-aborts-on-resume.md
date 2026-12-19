@@ -1,15 +1,13 @@
 ---
-title: "powerprofilesctl aborts with SIGABRT on resume (Python 3.14 +
-  PyGObject); busctl wrapper"
-description: "On Omarchy 4.6.1 with Python 3.14, powerprofilesctl set
-  performance, run by the shell's battery service on resume, dumped core with
-  SIGABRT in PyGILState_Ensure after interpreter shutdown; a small busctl
-  wrapper handles get and set without Python."
+title: "powerprofilesctl SIGABRT on resume (Python 3.14, PyGObject): busctl wrapper"
+description: "powerprofilesctl set performance dumped core on resume: SIGABRT in
+  PyGILState_Ensure, Python 3.14. A busctl wrapper does get and set without
+  Python."
 approved: true
 bench: legion
 type: casebook
 date: 2026-12-14
-updated: 2026-12-16
+updated: 2026-12-18
 last_verified: 2026-12-16
 verification: from-logs
 status: workaround
@@ -26,7 +24,7 @@ upstream:
       state: open
     }
 authorship: ai-drafted
-shadowbw_line: ""
+shadowbw_line: "I tested the upstream fix on this laptop. Until it merges, the wrapper stays."
 publish_after: 2026-12-16
 hardware: legion-5-15agp11
 versions:
@@ -68,7 +66,7 @@ Trimmed from `coredumpctl info`: addresses and some frames removed, frame number
 
 ## Environment
 
-The laptop on the machine page ([`/legion/machine/`](/legion/machine/)), with the versions in the box above. power-profiles-daemon was running and answering at the time.
+The laptop on [the machine page](/legion/machine/), with the versions in the box above. power-profiles-daemon was running and answering at the time.
 
 ## Ruled out
 
@@ -88,7 +86,7 @@ Whether the `set` reached the daemon before the abort, or something reset the pr
 
 ## Fix or workaround
 
-A wrapper earlier in `PATH` handles `get` and `set <profile>` with `busctl`, talking to power-profiles-daemon's D-Bus property directly. Everything else is passed to the real `powerprofilesctl`.
+A wrapper earlier in `PATH` handles `get` and `set <profile>` with `busctl`, talking to power-profiles-daemon's D-Bus property directly. Everything else is passed to the real `powerprofilesctl`. The wrapper uses the older bus name `net.hadess.PowerProfiles`; on 2026-12-18 the daemon answered on both it and the current name, `org.freedesktop.UPower.PowerProfiles`.
 
 `/usr/local/bin/powerprofilesctl` (owned by root, mode 0755; installing it needs sudo):
 
@@ -109,7 +107,7 @@ fi
 exec "$real" "$@"
 ```
 
-The comment lines at the top are shortened here; the code is unchanged. Take a snapshot first if the system has them (a snapper snapshot was taken here before the change).
+The comment lines at the top are shortened; the code is as installed. Take a snapshot first if the system has them (a snapper snapshot was taken here before the change).
 
 **Check it is the one in use.** The Omarchy shell's environment has `/usr/local/bin` before `/usr/bin` in `PATH`, so Omarchy scripts started by the shell pick up the wrapper. In a terminal:
 
@@ -145,5 +143,5 @@ On 2026-12-16 (Omarchy 4.6.1-1) it prints two lines.
 ## History
 
 - 2026-12-14: `powerprofilesctl set performance` dumped core as the laptop woke from s2idle. The wrapper was installed in `/usr/local/bin` the same day, after a snapper snapshot. The existing Omarchy issue and fix pull request were found; nothing was posted.
-- 2026-12-16: Re-checked on Omarchy 4.6.1-1: the wrapper is first in `PATH`, `get` works through it, both Omarchy helpers still call `powerprofilesctl`, and no further Python core dumps. Note drafted.
+- 2026-12-16: Re-checked on Omarchy 4.6.1-1: the wrapper is first in `PATH`, `get` works through it, both Omarchy helpers still call `powerprofilesctl`, and no further Python core dumps.
 - 2026-12-16: Omarchy PR #23267 tested on this laptop from a scratch copy: its `list` and `set` start no Python process (checked with `strace`), output is unchanged, and `set` went from 160 ms to 17 ms (median of 15). Result posted to the pull request: https://github.com/omacom/omarchy/pull/23267#issuecomment-7785790084. The resume crash itself could not be triggered on demand, so this does not show that the PR fixes #8596.

@@ -1,13 +1,13 @@
 ---
-title: "Locking down a domain that sends no mail: null MX, SPF -all, DMARC reject"
-description: "Three DNS records for a domain that never sends or receives email:
-  a null MX (MX 0 .), v=spf1 -all, and v=DMARC1; p=reject; adkim=s; aspf=s, with
-  dig commands to check them and how to undo."
+title: "Null MX, SPF -all and DMARC reject: lock down a domain that sends no mail"
+description: "Three DNS records for a domain with no email: null MX (MX 0 .),
+  v=spf1 -all and DMARC p=reject, with dig checks, the subdomain traps and an
+  undo."
 approved: true
 bench: lab
 type: recipe
 date: 2026-12-15
-updated: 2026-12-16
+updated: 2026-12-18
 last_verified: 2026-12-16
 verification: reproduced
 topic: dns-mail
@@ -15,7 +15,8 @@ area: [ dns, email ]
 stack: [ cloudflare-dns ]
 upstream: []
 authorship: ai-drafted
-shadowbw_line: ""
+shadowbw_line: "Every domain I own that doesn't send mail now says so in DNS.
+  It's three records, and the subdomains need their own."
 publish_after: 2026-12-16
 ---
 
@@ -49,7 +50,7 @@ A domain that never sends or receives email should say so in DNS. Then mail serv
    _dmarc.example.com.   IN  TXT  "v=DMARC1; p=reject; adkim=s; aspf=s"
    ```
 
-   If the DNS host lets records carry a comment, a short one such as `lockdown <date>` makes them easy to find later. That was done here.
+   If the DNS host lets records carry a comment, add a short one such as `lockdown <date>` so the records are easy to find later.
 
 What each record says:
 
@@ -65,7 +66,7 @@ dig +short TXT example.com
 dig +short TXT _dmarc.example.com
 ```
 
-On 2026-12-16 each of the lab's no-mail domains returned, from a public resolver:
+On 2026-12-16 each of the lab's no-mail domains returned, from a public resolver (a domain with other TXT records, such as site-verification strings, prints those too):
 
 ```text
 0 .
@@ -82,4 +83,12 @@ Delete the three records, and put back any MX or SPF records removed in step 1. 
 ## Traps
 
 - **The SPF record covers only its own name.** An SPF record "is placed in the DNS tree at the owner name it pertains to, not in a subdomain under the owner name" (RFC 7208, section 3), so `v=spf1 -all` at `@` says nothing about `www.example.com` or any other subdomain. The DMARC record does: with no `sp` tag, `p=reject` "MUST be applied for subdomains" (RFC 7489, section 6.3).
+- **The null MX covers only its own name, too.** RFC 7505 defines the null MX for "a domain" that does not accept mail, and an MX record applies only to its owner name. A subdomain with no MX record of its own but with an `A` or `AAAA` record, such as `www.example.com`, can still be tried for delivery: when a name has no MX records, a sender falls back to its address records (the "implicit MX" rule, RFC 5321, section 5.1). To refuse mail there as well, give each such subdomain its own null MX and SPF record:
+
+  ```
+  www.example.com.      IN  MX   0 .
+  www.example.com.      IN  TXT  "v=spf1 -all"
+  ```
+
+  A wildcard (`*.example.com`) only covers names that have no records of their own, so it does not reach `www` if `www` already has an `A` record.
 - **Something may still send as the domain.** Check for forms, apps or services that send mail from it before adding the records: the records tell every receiver that the domain sends no mail.

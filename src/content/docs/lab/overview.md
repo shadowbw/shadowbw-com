@@ -1,14 +1,14 @@
 ---
 title: "The lab by role and tool"
-description: "The home lab by role and tool: Proxmox, a reverse proxy and
-  Cloudflare Tunnel, Authentik single sign-on, restic backups. No hostnames,
-  addresses, versions or setup details."
+description: "The home lab by role and tool: Proxmox, a reverse proxy,
+  Cloudflare Tunnel, Authentik single sign-on, restic. No hostnames, addresses
+  or versions."
 approved: true
 sidebar:
   order: 1
 ---
 
-Notes on this bench come from a small home lab. This page describes it by role and by the software used. Hostnames, addresses, versions of anything reachable from the internet, and the list of what is exposed are left out on purpose; see how this is written ([`/about/how-this-is-written/`](/about/how-this-is-written/)).
+Many notes on this bench come from a small home lab; others come from Linux desktops and laptops, and the tools used on them. This page describes the home lab by role and by the software used. Hostnames, addresses, versions of anything reachable from the internet, and the list of what is exposed are left out on purpose; see [how this is written](/about/how-this-is-written/).
 
 ## Roles
 
@@ -24,7 +24,9 @@ Notes on this bench come from a small home lab. This page describes it by role a
 
 ## Shape
 
-```
+How a request travels, in words: a request from the internet arrives through the tunnel at the reverse proxy. For apps behind single sign-on, the reverse proxy first asks the single sign-on service whether to let the request through. It then passes the request to the app, which runs in a container on the hypervisor. Backups copy data from there to off-site object storage. The same flow as a diagram:
+
+```text title="Diagram: the same flow, as text"
   internet
      |
   [ tunnel ]

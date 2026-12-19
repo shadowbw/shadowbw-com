@@ -1,15 +1,12 @@
 ---
-title: "Performance profile on battery gets Balanced limits: CPU 50 W, NVIDIA 55
-  W (Legion 5 15AGP11)"
-description: "On the Legion 5 15AGP11 on battery, the Performance power profile
-  runs with the Balanced limits (CPU package power flat at 50.0 W, NVIDIA
-  enforced limit 55 W) while power-profiles-daemon, amd-pmf and
-  lenovo-wmi-gamezone all report performance."
+title: "Legion 5 15AGP11: Performance profile on battery runs with Balanced limits"
+description: "Legion 5 15AGP11 on battery: Performance holds the CPU at 50 W and
+  NVIDIA at 55 W, the Balanced limits, while every driver reports performance."
 approved: true
 bench: legion
 type: casebook
 date: 2026-12-14
-updated: 2026-12-16
+updated: 2026-12-18
 last_verified: 2026-12-16
 verification: from-logs
 status: reported
@@ -21,7 +18,8 @@ upstream:
       state: open
     }
 authorship: ai-drafted
-shadowbw_line: ""
+shadowbw_line: "On battery I treat Performance as Balanced, whatever the menu
+  says, until the software says so too."
 publish_after: 2026-12-16
 hardware: legion-5-15agp11
 versions:
@@ -40,11 +38,11 @@ Every software layer reports `performance` at the same time: power-profiles-daem
 
 ## Environment
 
-The laptop on the machine page ([`/legion/machine/`](/legion/machine/)). Measured on 2026-12-14 with the versions in the box above. They were unchanged on 2026-12-16.
+The laptop on [the machine page](/legion/machine/). Measured on 2026-12-14 with the versions in the box above. They were unchanged on 2026-12-16.
 
 ## Measurements
 
-One run per state on 2026-12-14. Each run set the profile through power-profiles-daemon over D-Bus, waited 30 s, recorded 10 s idle, then 40 s with one `yes` process per CPU thread (20 threads). Values are the average of the last 10 s of load. The NVIDIA limit was read with `nvidia-smi` after the load window. The LED colour was read by eye.
+One run per state on 2026-12-14. Each run set the profile through power-profiles-daemon over D-Bus, waited 30 s, recorded 10 s idle, then 40 s with one `yes` process per CPU thread (20 threads). Values are the average of the last 10 s of load. The NVIDIA limit was read with `nvidia-smi` after the load window. LED colours are by eye.
 
 | State | LED | Reported profile | All-core clock | CPU package power (amdgpu PPT) | Tctl | NVIDIA enforced limit |
 |---|---|---|---|---|---|---|
@@ -102,4 +100,4 @@ This note can be closed when, on battery, Performance gets limits above the Bala
 ## History
 
 - 2026-12-14: Four runs measured (AC and battery, Balanced and Performance) and the Fn+Q presses recorded. Data added to omacom/omarchy#22926.
-- 2026-12-16: Re-read on AC with Performance selected: both platform-profile drivers and the ACPI file read `performance`, `PerformanceDegraded` is empty, and the three firmware attributes still read 65, 85 and 60. The battery runs were not repeated (they need the laptop unplugged). Note drafted.
+- 2026-12-16: Re-read on AC with Performance selected: both platform-profile drivers and the ACPI file read `performance`, `PerformanceDegraded` is empty, and the three firmware attributes still read 65, 85 and 60. The battery runs were not repeated (they need the laptop unplugged).

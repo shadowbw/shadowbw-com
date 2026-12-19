@@ -16,7 +16,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'shadowbw lab notes',
-      description: 'A public notebook of fixes with evidence: Omarchy on a Legion, and homelab and self-hosting.',
+      description: 'A public notebook of fixes with evidence: Omarchy on a Legion, and Linux, self-hosting and tooling.',
       logo: {
         dark: './src/assets/brand/mark-on-dark-128.png',
         light: './src/assets/brand/mark-on-light-128.png',
@@ -92,7 +92,7 @@ export default defineConfig({
       },
       sidebar: [
         { label: 'Omarchy on a Legion', items: [{ autogenerate: { directory: 'legion' } }] },
-        { label: 'Homelab and self-hosting', items: [{ autogenerate: { directory: 'lab' } }] },
+        { label: 'Linux, self-hosting & tooling', items: [{ autogenerate: { directory: 'lab' } }] },
         { label: 'About', items: [{ autogenerate: { directory: 'about' } }] },
       ],
       plugins: [starlightLinksValidator()],

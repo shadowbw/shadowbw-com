@@ -1,7 +1,17 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro';
-const id = Astro.locals.starlightRoute.id;
+const route = Astro.locals.starlightRoute;
+const id = route.id;
 const ogImage = Astro.site ? new URL(`/og/${id || 'index'}.png`, Astro.site).href : undefined;
+// Notes (front matter `bench:`) are articles; the home page, bench indexes, standing pages and
+// the 404 are not. The home page title is the site title alone, not "title | site title".
+const isNote = Boolean((route.entry.data as { bench?: string }).bench);
+const siteTitle = route.siteTitle;
+route.head = route.head.map((h) => {
+  if (h.tag === 'title' && id === '') return { ...h, content: siteTitle };
+  if (h.tag === 'meta' && h.attrs?.property === 'og:type' && !isNote) return { ...h, attrs: { ...h.attrs, content: 'website' } };
+  return h;
+});
 ---
 <Default />
 {ogImage && <meta property="og:image" content={ogImage} />}

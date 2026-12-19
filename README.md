@@ -1,7 +1,7 @@
 # shadowbw.com
 
 Source of **shadowbw lab notes** (https://shadowbw.com): a public notebook of fixes with evidence.
-Benches: Omarchy on a Legion (`/legion/`) and Homelab and self-hosting (`/lab/`).
+Benches: Omarchy on a Legion (`/legion/`) and Linux, self-hosting & tooling (`/lab/`).
 
 This repository is written only by an export script. Every page in it was approved by shadowbw
 and passed a sanitise scan before it was committed. Notes are drafted by Claude (an AI) from

@@ -1,13 +1,13 @@
 ---
-title: "Google Chrome plays black video on hybrid AMD + NVIDIA (Legion 5 15AGP11)"
-description: "On the Legion 5 15AGP11 in hybrid mode, Omarchy sets
-  LIBVA_DRIVER_NAME=nvidia because the Radeon 880M iGPU reports PCI class 0x0380
-  with no boot_vga, and Google Chrome video plays black with audio."
+title: "Chrome plays black video on hybrid AMD + NVIDIA: LIBVA_DRIVER_NAME=nvidia"
+description: "Omarchy sets LIBVA_DRIVER_NAME=nvidia when the Radeon 880M reports
+  class 0x0380 with no boot_vga, so Chrome video plays black. Legion 5 15AGP11
+  fix."
 approved: true
 bench: legion
 type: casebook
 date: 2026-12-01
-updated: 2026-12-16
+updated: 2026-12-18
 last_verified: 2026-12-16
 verification: from-logs
 status: workaround
@@ -15,7 +15,8 @@ area: [ gpu, chrome, video ]
 upstream:
   - { project: omacom/omarchy, url: "", state: not-filed }
 authorship: ai-drafted
-shadowbw_line: ""
+shadowbw_line: "It was one of the first things to break on this laptop. Two
+  lines fix it, but the detection should look at the panel."
 publish_after: 2026-12-16
 hardware: legion-5-15agp11
 versions:
@@ -35,19 +36,15 @@ The graphical session has `LIBVA_DRIVER_NAME=nvidia` and `__GLX_VENDOR_LIBRARY_N
 
 ## Environment
 
-The laptop on the machine page ([`/legion/machine/`](/legion/machine/)), running in hybrid mode: the internal panel is on the AMD Radeon 880M iGPU and the NVIDIA RTX 5070 Laptop GPU is available for offload. The Legion 5 15AGP11 has a MUX, so either GPU can drive the panel.
+The laptop on [the machine page](/legion/machine/), running in hybrid mode: the internal panel is on the AMD Radeon 880M iGPU and the NVIDIA RTX 5070 Laptop GPU is available for offload. The Legion 5 15AGP11 has a MUX, so either GPU can drive the panel.
 
-| | When first seen (2026-12-01) | Re-checked (2026-12-16) |
+| Component | When first seen (2026-12-01) | Re-checked (2026-12-16) |
 |---|---|---|
 | Omarchy | 4.5.0-3 | 4.6.1-1 |
 | Hyprland | 0.56.2 | 0.57.2-12.1 |
 | NVIDIA open kernel modules | 615.78.08 | 620.85.02 |
 | Google Chrome | not recorded | 159.0.8154.58-1 |
 | Kernel | not recorded | 7.3.6-17-omarchy |
-
-## Ruled out
-
-Not recorded. The original notes do not list other causes that were tested and excluded.
 
 ## Cause
 
@@ -131,4 +128,4 @@ On 2026-12-16 (Omarchy 4.6.1-1) it prints `0`.
 - 2026-12-01: Black video found in Chrome. Workaround added to `hyprland.lua`, with a backup copy of the file.
 - 2026-12-06: Workaround confirmed still in place (lines 35-36 of `hyprland.lua`).
 - 2026-12-16: A Chrome process started without any of these variables in its environment (no `LIBVA_DRIVER_NAME`, no `__GLX_VENDOR_LIBRARY_NAME`) plays YouTube with a picture. Environment read from `/proc/<pid>/environ`; playback confirmed by shadowbw. This fits the cause: the black picture comes from the `nvidia` value, not from the variables being unset.
-- 2026-12-16: Re-checked on Omarchy 4.6.1-1: the detector still exits 0, the AMD card still owns the connected panel, and the session still has the override values. Note drafted.
+- 2026-12-16: Re-checked on Omarchy 4.6.1-1: the detector still exits 0, the AMD card still owns the connected panel, and the session still has the override values.

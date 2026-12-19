@@ -1,18 +1,18 @@
 ---
-title: "The machine: Legion 5 15AGP11"
-description: "Lenovo Legion 5 15AGP11 (83Q6) on Omarchy: Ryzen AI 9 465 with
-  Radeon 880M, RTX 5070 Laptop GPU, device IDs, firmware and driver versions,
-  and what works."
+title: "Legion 5 15AGP11 on Linux (Omarchy): hardware, device IDs and what works"
+description: "Lenovo Legion 5 15AGP11 (83Q6) on Omarchy Linux: Ryzen AI 9 465,
+  Radeon 880M, RTX 5070 Laptop GPU; PCI and USB IDs, versions, and what works."
 approved: true
 sidebar:
   order: 1
+  label: "The machine: Legion 5 15AGP11"
 ---
 
 All notes on this bench come from this one laptop. Values below were read on 2026-12-16 and are updated when they change.
 
 ## System
 
-| | |
+| Item | Value |
 |---|---|
 | Model | Lenovo Legion 5 15AGP11, machine type 83Q6 |
 | Firmware (BIOS) | T3CN41WW, dated 2026-10-20 |
@@ -43,7 +43,7 @@ From `lspci -nn`, `lspci -k` and `lsusb`.
 | Chicony integrated camera (USB) | | `04f2:b874` | |
 | ITE device 8258 (USB) | | `048d:c615` | |
 
-The AMD iGPU reports PCI class 0380 ("Display controller") rather than 0300 ("VGA compatible controller") and has no `boot_vga` attribute. This matters for the Chrome black video note ([`/legion/chrome-black-video-hybrid-gpu/`](/legion/chrome-black-video-hybrid-gpu/)).
+The AMD iGPU reports PCI class 0380 ("Display controller") rather than 0300 ("VGA compatible controller") and has no `boot_vga` attribute. This matters for [the Chrome black video note](/legion/chrome-black-video-hybrid-gpu/).
 
 ## Software versions
 
@@ -60,9 +60,16 @@ The AMD iGPU reports PCI class 0380 ("Display controller") rather than 0300 ("VG
 
 ## What works
 
+Only areas covered by a note on this bench are listed, so the table grows as notes are added.
+
 | Area | State | Note |
 |---|---|---|
-| Hardware video decode in Chrome, hybrid mode | Black video fixed with a workaround; hardware decode not yet confirmed | Chrome plays black video on hybrid AMD + NVIDIA ([`/legion/chrome-black-video-hybrid-gpu/`](/legion/chrome-black-video-hybrid-gpu/)) |
-| Performance power profile on battery | Partial: gets Balanced limits (CPU 50 W, NVIDIA 55 W). Data added to an existing upstream issue (Omarchy #22926) | Performance profile on battery ([`/legion/performance-profile-on-battery/`](/legion/performance-profile-on-battery/)) |
-| NVIDIA GPU runtime suspend | Partial: reading `nvidia_0/actual_brightness` wakes the suspended GPU (about 0.87–0.92 s each time, re-checked 2026-12-16). Data added to an existing upstream issue (NVIDIA #1413) | Backlight read wakes the dGPU ([`/legion/backlight-read-wakes-dgpu/`](/legion/backlight-read-wakes-dgpu/)) |
-| `powerprofilesctl` after resume | Partial: aborts on resume; a busctl wrapper handles `get` and `set` (`get` re-checked 2026-12-16) | powerprofilesctl aborts on resume ([`/legion/powerprofilesctl-aborts-on-resume/`](/legion/powerprofilesctl-aborts-on-resume/)) |
+| Hybrid graphics | Works: the internal panel runs on the AMD iGPU (eDP-1, `amdgpu_bl1` backlight) and the NVIDIA GPU is available for offload (checked 2026-12-16) | [Backlight read wakes the dGPU](/legion/backlight-read-wakes-dgpu/) |
+| Sleep (s2idle) | Works: the kernel logs `PM: suspend entry (s2idle)` and `PM: suspend exit`; 5 resumes logged between 2026-12-14 and 2026-12-16 | [powerprofilesctl aborts on resume](/legion/powerprofilesctl-aborts-on-resume/) |
+| Power profiles on AC | Works: Performance gets its own limits on AC (NVIDIA enforced limit 100 W, against 60 W for Balanced; power LED red). Fn+Q changes the mode and `lenovo-wmi-gamezone` follows within about 1 s | [Performance profile on battery](/legion/performance-profile-on-battery/) |
+| Performance power profile on battery | Partial: gets Balanced limits (CPU 50 W, NVIDIA 55 W). Data added to an existing upstream issue (Omarchy #22926) | [Performance profile on battery](/legion/performance-profile-on-battery/) |
+| NVIDIA GPU runtime suspend | Partial: the GPU does reach `suspended` (`power/control` is `auto`), but reading `nvidia_0/actual_brightness` wakes it (about 0.87–0.92 s each time, re-checked 2026-12-16). Data added to an existing upstream issue (NVIDIA #1413) | [Backlight read wakes the dGPU](/legion/backlight-read-wakes-dgpu/) |
+| Hardware video decode in Chrome, hybrid mode | Black video fixed with a workaround; hardware decode not yet confirmed | [Chrome plays black video on hybrid AMD + NVIDIA](/legion/chrome-black-video-hybrid-gpu/) |
+| `powerprofilesctl` after resume | Partial: aborts on resume; a busctl wrapper handles `get` and `set` (`get` re-checked 2026-12-16) | [powerprofilesctl aborts on resume](/legion/powerprofilesctl-aborts-on-resume/) |
+
+Wi-Fi 7, USB4 docking, external displays and audio have no note yet, so they are not rated here.
